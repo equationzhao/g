@@ -37,7 +37,7 @@ func (rd *Renderer) OctalPerm(octal string) string {
 	_, _ = bb.WriteString(s.Color)
 	checkStyle(&s, bb)
 	_, _ = bb.WriteString(octal)
-	_, _ = bb.WriteString(rd.Colorend())
+	_, _ = bb.WriteString(rd.Colorend(s))
 	return bb.String()
 }
 
@@ -114,6 +114,7 @@ func (rd *Renderer) FileMode(toRender string) string {
 	_, _ = bb.WriteString(firstStyle.Color)
 	checkStyle(&firstStyle, bb)
 	_, _ = bb.WriteString(string(trans(firstByte)))
+	reset := rd.Colorend(firstStyle)
 
 	for _, c := range suffixBytes {
 		var s theme.Style
@@ -134,9 +135,12 @@ func (rd *Renderer) FileMode(toRender string) string {
 		_, _ = bb.WriteString(s.Color)
 		checkStyle(&s, bb)
 		_, _ = bb.WriteString(string(trans(c)))
+		if reset == "" {
+			reset = rd.Colorend(s)
+		}
 	}
 
-	_, _ = bb.WriteString(rd.Colorend())
+	_, _ = bb.WriteString(reset)
 	return bb.String()
 }
 
@@ -166,7 +170,7 @@ func (rd *Renderer) Size(toRender, unit string) string {
 	_, _ = bb.WriteString(s.Color)
 	checkStyle(&s, bb)
 	_, _ = bb.WriteString(toRender)
-	_, _ = bb.WriteString(rd.Colorend())
+	_, _ = bb.WriteString(rd.Colorend(s))
 	return bb.String()
 }
 
@@ -181,7 +185,7 @@ func (rd *Renderer) Link(toRender string) string {
 	_, _ = bb.WriteString(s.Color)
 	checkStyle(&s, bb)
 	_, _ = bb.WriteString(toRender)
-	_, _ = bb.WriteString(rd.Colorend())
+	_, _ = bb.WriteString(rd.Colorend(s))
 	return bb.String()
 }
 
@@ -218,7 +222,7 @@ func (rd *Renderer) Owner(toRender string) string {
 	_, _ = bb.WriteString(style.Color)
 	checkStyle(&style, bb)
 	_, _ = bb.WriteString(toRender)
-	_, _ = bb.WriteString(rd.Colorend())
+	_, _ = bb.WriteString(rd.Colorend(style))
 	return bb.String()
 }
 
@@ -230,7 +234,7 @@ func (rd *Renderer) GitAuthor(toRender string) string {
 	_, _ = bb.WriteString(style.Color)
 	checkStyle(&style, bb)
 	_, _ = bb.WriteString(toRender)
-	_, _ = bb.WriteString(rd.Colorend())
+	_, _ = bb.WriteString(rd.Colorend(style))
 	return bb.String()
 }
 
@@ -242,7 +246,7 @@ func (rd *Renderer) GitAuthorDate(toRender string) string {
 	_, _ = bb.WriteString(style.Color)
 	checkStyle(&style, bb)
 	_, _ = bb.WriteString(toRender)
-	_, _ = bb.WriteString(rd.Colorend())
+	_, _ = bb.WriteString(rd.Colorend(style))
 	return bb.String()
 }
 
@@ -254,7 +258,7 @@ func (rd *Renderer) GitCommitHash(toRender string) string {
 	_, _ = bb.WriteString(style.Color)
 	checkStyle(&style, bb)
 	_, _ = bb.WriteString(toRender)
-	_, _ = bb.WriteString(rd.Colorend())
+	_, _ = bb.WriteString(rd.Colorend(style))
 	return bb.String()
 }
 
@@ -288,7 +292,7 @@ func (rd *Renderer) Group(toRender string) string {
 	_, _ = bb.WriteString(style.Color)
 	checkStyle(&style, bb)
 	_, _ = bb.WriteString(toRender)
-	_, _ = bb.WriteString(rd.Colorend())
+	_, _ = bb.WriteString(rd.Colorend(style))
 	return bb.String()
 }
 
@@ -325,20 +329,17 @@ func (rd *Renderer) calculateRTimeColor(dura time.Duration) string {
 
 func (rd *Renderer) RTime(now, modTime time.Time) string {
 	t := now.Sub(modTime)
-	var dura *durafmt.Durafmt
-	if t > 0 {
-		dura = durafmt.Parse(t)
-		return fmt.Sprintf(
-			"%s%s ago%s", rd.calculateRTimeColor(t), dura.LimitFirstN(1).String(), rd.Colorend(),
-		)
-	} else if t == 0 {
+	if t == 0 {
 		return "now"
-	} else {
-		dura = durafmt.Parse(-t)
-		return fmt.Sprintf(
-			"%sin %s%s", rd.calculateRTimeColor(t), dura.LimitFirstN(1).String(), rd.Colorend(),
-		)
 	}
+	color := rd.calculateRTimeColor(t)
+	reset := rd.Colorend(theme.Style{Color: color})
+	if t > 0 {
+		dura := durafmt.Parse(t)
+		return fmt.Sprintf("%s%s ago%s", color, dura.LimitFirstN(1).String(), reset)
+	}
+	dura := durafmt.Parse(-t)
+	return fmt.Sprintf("%sin %s%s", color, dura.LimitFirstN(1).String(), reset)
 }
 
 func (rd *Renderer) Charset(toRender string) string {
@@ -369,7 +370,7 @@ func (rd *Renderer) infoByName(toRender, name string) string {
 	_, _ = bb.WriteString(style.Color)
 	checkStyle(&style, bb)
 	_, _ = bb.WriteString(toRender)
-	_, _ = bb.WriteString(rd.Colorend())
+	_, _ = bb.WriteString(rd.Colorend(style))
 	return bb.String()
 }
 
@@ -465,7 +466,7 @@ func (rd *Renderer) gitByStatus(name, status string) string {
 	_, _ = bb.WriteString(style.Color)
 	checkStyle(&style, bb)
 	_, _ = bb.WriteString(name)
-	_, _ = bb.WriteString(rd.Colorend())
+	_, _ = bb.WriteString(rd.Colorend(style))
 	return bb.String()
 }
 
@@ -526,7 +527,7 @@ func (rd *Renderer) GitRepoBranch(branch string) string {
 	_, _ = bb.WriteString(style.Color)
 	checkStyle(&style, bb)
 	_, _ = bb.WriteString(branch)
-	_, _ = bb.WriteString(rd.Colorend())
+	_, _ = bb.WriteString(rd.Colorend(style))
 	return bb.String()
 }
 
@@ -545,7 +546,7 @@ func (rd *Renderer) GitRepoStatus(status git.RepoStatus) string {
 	_, _ = bb.WriteString(style.Color)
 	checkStyle(&style, bb)
 	_, _ = bb.WriteString(style.Icon)
-	_, _ = bb.WriteString(rd.Colorend())
+	_, _ = bb.WriteString(rd.Colorend(style))
 	return bb.String()
 }
 
@@ -561,7 +562,7 @@ func (rd *Renderer) DirPrompt(dir string) string {
 	checkStyle(&style, bb)
 	_, _ = bb.WriteString(style.Icon)
 	_, _ = bb.WriteString(dir)
-	_, _ = bb.WriteString(rd.Colorend())
+	_, _ = bb.WriteString(rd.Colorend(style))
 	return bb.String()
 }
 
@@ -573,11 +574,15 @@ func (rd *Renderer) Mounts(mounts string) string {
 	checkStyle(&style, bb)
 	_, _ = bb.WriteString(style.Icon)
 	_, _ = bb.WriteString(mounts)
-	_, _ = bb.WriteString(rd.Colorend())
+	_, _ = bb.WriteString(rd.Colorend(style))
 	return bb.String()
 }
 
-func (rd *Renderer) Colorend() string {
+// Colorend returns the theme's reset only if the segment emits ANSI styling.
+func (rd *Renderer) Colorend(style theme.Style) string {
+	if style.Color == "" && !style.Underline && !style.Bold && !style.Italics && !style.Faint && !style.Blink {
+		return ""
+	}
 	return rd.theme.InfoTheme["reset"].Color
 }
 

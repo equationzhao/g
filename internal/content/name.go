@@ -290,7 +290,7 @@ func (n *Name) Enable(renderer *render.Renderer) ContentOption {
 					_, _ = dereference.WriteString(arrowStyle.Color)
 					checkNameDisplayEffect(arrowStyle, dereference)
 					_, _ = dereference.WriteString(arrowStyle.Icon)
-					_, _ = dereference.WriteString(renderer.Colorend())
+					_, _ = dereference.WriteString(renderer.Colorend(arrowStyle))
 					symlinks, err := util.Evallinks(info.FullPath)
 					var linkStyle theme.Style
 					dereferenceMounts := ""
@@ -323,7 +323,7 @@ func (n *Name) Enable(renderer *render.Renderer) ContentOption {
 					if hasQuote {
 						_, _ = dereference.WriteString(n.Quote)
 					}
-					_, _ = dereference.WriteString(renderer.Colorend())
+					_, _ = dereference.WriteString(renderer.Colorend(linkStyle))
 					if dereferenceMounts != "" {
 						if n.json {
 							info.Meta.Set("dereference_mounts", &display.ItemContent{Content: display.StringContent(dereferenceMounts)})
@@ -439,13 +439,15 @@ func (n *Name) Enable(renderer *render.Renderer) ContentOption {
 				_ = b.WriteByte(' ')
 			}
 		}
-		checkNameDisplayEffect(theme.Style{
+		nameStyle := theme.Style{
+			Color:     color,
 			Underline: underline,
 			Bold:      bold,
 			Faint:     faint,
 			Italics:   italics,
 			Blink:     blink,
-		}, b)
+		}
+		checkNameDisplayEffect(nameStyle, b)
 		hasQuote := false
 		// when the name contains space:
 		// if json == true:
@@ -476,7 +478,7 @@ func (n *Name) Enable(renderer *render.Renderer) ContentOption {
 		if classify == "@" {
 			_, _ = b.WriteString(classify)
 		}
-		_, _ = b.WriteString(renderer.Colorend())
+		_, _ = b.WriteString(renderer.Colorend(nameStyle))
 		if classify != "" && classify != "@" {
 			_, _ = b.WriteString(classify)
 		}

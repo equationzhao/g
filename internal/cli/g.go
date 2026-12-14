@@ -612,6 +612,10 @@ var logic = func(context *cli.Context) error {
 		}
 	}
 
+	if _, markdown := p.(*display.MDPrinter); markdown {
+		theme.SetClassic()
+		theme.ColorLevel = theme.None
+	}
 	theme.ConvertThemeColor()
 
 	if len(path) != 0 && context.Bool("stdin") {

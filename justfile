@@ -157,7 +157,7 @@ deb:
     mkdir -vp build/g_{{latest}}_loong64/DEBIAN
     mkdir -vp build/g_{{latest}}_loong64/usr/local/bin
     mkdir -vp build/g_{{latest}}_loong64/usr/local/share/man/man1
-    cp build/g-linux-loong64 build/g_{{latest}}_loong64/usr
+    cp build/g-linux-loong64 build/g_{{latest}}_loong64/usr/local/bin/g
     cp man/g.1.gz build/g_{{latest}}_loong64/usr/local/share/man/man1/g.1.gz
 
     echo "Package: g" > build/g_{{latest}}_loong64/DEBIAN/control
